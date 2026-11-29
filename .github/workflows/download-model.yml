@@ -12,16 +12,13 @@ jobs:
         run: |
           gdown "1-KNdDuuDbeITqLrjfD0NQHs7yiCJQYIn" -O config.json
           gdown "109VOkplX4hOoPc1_9BbCilIUbeHspbqh" -O model.pth
-          ls -lh
-      - name: Split into 40MB chunks
-        run: |
           mkdir -p out
           cp config.json out/
-          split -b 40M model.pth out/model.pth.
+          split -b 40M model.pth out/model.pth.part_
           ls -lh out/
-      - name: Report
-        run: |
-          echo "=== 文件清单 ==="
-          ls -l out/
-          echo "=== 一块的哈希 ==="
-          md5sum out/config.json
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shanghainese-model
+          path: out/
+          retention-days: 30
