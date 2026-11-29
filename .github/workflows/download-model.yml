@@ -8,27 +8,20 @@ jobs:
     steps:
       - name: Install gdown
         run: pip install gdown --quiet
-      - name: Download config.json
-        run: gdown "1-KNdDuuDbeITqLrjfD0NQHs7yiCJQYIn" -O config.json
-      - name: Download model.pth
-        run: gdown "109VOkplX4hOoPc1_9BbCilIUbeHspbqh" -O model.pth
-      - name: Verify and split
+      - name: Download
         run: |
-          ls -lh config.json model.pth
+          gdown "1-KNdDuuDbeITqLrjfD0NQHs7yiCJQYIn" -O config.json
+          gdown "109VOkplX4hOoPc1_9BbCilIUbeHspbqh" -O model.pth
+          ls -lh
+      - name: Split into 40MB chunks
+        run: |
           mkdir -p out
-          mv config.json out/
-          SIZE=$(stat -c%s model.pth)
-          echo "model size: $SIZE bytes"
-          if [ "$SIZE" -gt 94371840 ]; then
-            split -b 90M model.pth out/model.pth.part_
-            rm model.pth
-          else
-            mv model.pth out/
-          fi
+          cp config.json out/
+          split -b 40M model.pth out/model.pth.
           ls -lh out/
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: shanghainese-model
-          path: out/
-          retention-days: 30
+      - name: Report
+        run: |
+          echo "=== 文件清单 ==="
+          ls -l out/
+          echo "=== 一块的哈希 ==="
+          md5sum out/config.json
