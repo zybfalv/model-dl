@@ -1,0 +1,34 @@
+name: download-model
+on:
+  workflow_dispatch:
+
+jobs:
+  dl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install gdown
+        run: pip install gdown --quiet
+      - name: Download config.json
+        run: gdown "1-KNdDuuDbeITqLrjfD0NQHs7yiCJQYIn" -O config.json
+      - name: Download model.pth
+        run: gdown "109VOkplX4hOoPc1_9BbCilIUbeHspbqh" -O model.pth
+      - name: Verify and split
+        run: |
+          ls -lh config.json model.pth
+          mkdir -p out
+          mv config.json out/
+          SIZE=$(stat -c%s model.pth)
+          echo "model size: $SIZE bytes"
+          if [ "$SIZE" -gt 94371840 ]; then
+            split -b 90M model.pth out/model.pth.part_
+            rm model.pth
+          else
+            mv model.pth out/
+          fi
+          ls -lh out/
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shanghainese-model
+          path: out/
+          retention-days: 30
